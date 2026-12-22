@@ -33,8 +33,16 @@ const BOSSES = [
     bonus: 800, accent: '#ffd447', quote: "Beep beep. You're in my lane.", spawn: { x: 760, y: 392 }
   },
   {
+    id: 'ivan', name: 'Inventory Ivan', title: 'STOCK AUDITOR', hp: 320, speed: 108, r: 26, mass: 0.9,
+    bonus: 1000, accent: '#6fd6a0', quote: 'I counted every box. You are one short.', spawn: { x: 762, y: 398 }
+  },
+  {
     id: 'melanie', name: 'Meeting Melanie', title: 'REGIONAL MANAGER', hp: 350, speed: 118, r: 23, mass: 1.05,
     bonus: 1200, accent: '#d58bff', quote: "Let's circle back to your performance.", spawn: { x: 770, y: 402 }
+  },
+  {
+    id: 'rita', name: 'Loss Prevention Rita', title: 'LOSS PREVENTION', hp: 410, speed: 110, r: 25, mass: 0.8,
+    bonus: 1600, accent: '#6fb9ff', quote: 'That looks like a return. Receipt, please.', spawn: { x: 764, y: 396 }
   },
   {
     id: 'bigboss', name: 'The Big Boss', title: 'VP OF OPERATIONS', hp: 480, speed: 112, r: 29, mass: 0.5,

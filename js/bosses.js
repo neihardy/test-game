@@ -200,7 +200,9 @@ function updateBoss(dt) {
 
   if (b.id === 'cathy') updateCathy(b, dt, d, ang);
   else if (b.id === 'frank') updateFrank(b, dt, d, ang);
+  else if (b.id === 'ivan') updateIvan(b, dt, d, ang);
   else if (b.id === 'melanie') updateMelanie(b, dt, dx, dy, d, ang);
+  else if (b.id === 'rita') updateRita(b, dt, d, ang);
   else updateBigBoss(b, dt, d, ang);
 }
 
@@ -400,7 +402,60 @@ function launchToss(b) {
   enterRecover(b, o.recover, o.postCd);
 }
 
-/* ---------- 3. Meeting Melanie ---------- */
+/* ---------- 3. Inventory Ivan ---------- */
+function updateIvan(b, dt, d, ang) {
+  if (b.state === 'chase') {
+    b.facing = turnToward(b.facing, ang, dt * 6);
+    if (d > 120) moveCircle(b, Math.cos(b.facing) * b.speed * dt, Math.sin(b.facing) * b.speed * dt);
+    b.cd -= dt;
+    if (b.cd <= 0 && d < 430) {
+      if (b.attackIndex % 2 === 0) {
+        b.attackIndex++;
+        startToss(b, {
+          windup: 0.58, count: 3, spread: 0.42, speed: 290, r: 15, damage: 12, kind: 'box',
+          color: '#6fd6a0', laneWidth: 26, recover: 0.72, postCd: 0.35,
+          cries: ['Stock take!', 'These are not on the list!']
+        });
+      } else {
+        startPalletSlam(b);
+      }
+    }
+  } else if (b.state === 'windup') {
+    b.stateTimer -= dt;
+    if (b.stateTimer <= 0) {
+      if (b.action === 'toss') launchToss(b);
+      else enterRecover(b, 0.62, 0.3);
+    }
+  }
+}
+
+function startPalletSlam(b) {
+  const weak = b.hp < b.maxHp * 0.5;
+  const windup = 0.68 * (weak ? 0.84 : 1);
+  const count = weak ? 5 : 4;
+  b.attackIndex++;
+  b.state = 'windup';
+  b.action = 'pallet';
+  b.stateTimer = windup;
+  b.facing = Math.atan2(player.y - b.y, player.x - b.x);
+  const pts = [{ x: player.x, y: player.y }];
+  let guard = 0;
+  while (pts.length < count && guard++ < 80) {
+    const p = openPointNear(player.x, player.y, 74, 190, 14);
+    if (pts.some((q) => dist(q.x, q.y, p.x, p.y) < 82)) continue;
+    pts.push(p);
+  }
+  pts.forEach((q, i) => {
+    addHazard({
+      type: 'circle', kind: 'pallet', x: q.x, y: q.y, r: 56, damage: 15,
+      delay: windup + i * 0.1, color: '#6fd6a0', blastDur: 0.28, owner: 'boss'
+    });
+  });
+  say(b, pick(['Pallet drop!', 'Count this!', 'Restock incoming!']));
+  Sound.warnCast();
+}
+
+/* ---------- 4. Meeting Melanie ---------- */
 function updateMelanie(b, dt, dx, dy, d, ang) {
   if (b.state === 'chase') {
     b.facing = turnToward(b.facing, ang, dt * 7);
@@ -533,7 +588,69 @@ function appearTelSlash(b) {
   Sound.warnCast();
 }
 
-/* ---------- 4. The Big Boss ---------- */
+/* ---------- 5. Loss Prevention Rita ---------- */
+function updateRita(b, dt, d, ang) {
+  if (b.state === 'chase') {
+    b.facing = turnToward(b.facing, ang, dt * 6);
+    b.cd -= dt;
+    if (d > 160) moveCircle(b, Math.cos(b.facing) * b.speed * dt, Math.sin(b.facing) * b.speed * dt);
+    else if (d < 90) moveCircle(b, -Math.cos(ang) * b.speed * 0.7 * dt, -Math.sin(ang) * b.speed * 0.7 * dt);
+    if (b.cd <= 0) {
+      if (b.attackIndex % 2 === 0) startRitaSlam(b);
+      else {
+        b.attackIndex++;
+        startChargeWindup(b, {
+          windup: 0.8, speed: 700, time: 0.78, length: 960, width: 92, damage: 21, crashStun: 1.2,
+          postCd: 0.4, color: '#6fb9ff', cries: ['Spot check!', 'Stop right there!']
+        });
+      }
+    }
+  } else if (b.state === 'windup') {
+    b.stateTimer -= dt;
+    if (b.stateTimer <= 0) {
+      if (b.action === 'charge') beginCharge(b);
+      else if (b.action === 'slam') {
+        b.state = 'attack';
+        b.action = 'slam';
+        b.slamsDone = 0;
+        b.slamTimer = 0.05;
+      } else enterRecover(b, 0.5, 0.3);
+    }
+  } else if (b.state === 'attack' && b.action === 'slam') {
+    b.slamTimer -= dt;
+    if (b.slamTimer <= 0 && b.slamsDone < b.slamTotal) {
+      spawnShockRing(b);
+      b.slamsDone++;
+      if (b.slamsDone >= b.slamTotal) {
+        b.state = 'recover';
+        b.stateTimer = 0.82;
+        b.postCd = 0.35;
+        b.action = null;
+      } else {
+        b.slamTimer = 0.52;
+      }
+    }
+  } else if (b.state === 'attack') {
+    enterRecover(b, 0.55, 0.3);
+  }
+}
+
+function startRitaSlam(b) {
+  const weak = b.hp < b.maxHp * 0.5;
+  const windup = 0.7 * (weak ? 0.84 : 1);
+  b.attackIndex++;
+  b.state = 'windup';
+  b.action = 'slam';
+  b.stateTimer = windup;
+  b.facing = Math.atan2(player.y - b.y, player.x - b.x);
+  b.slamTotal = weak ? 3 : 2;
+  b.slamsDone = 0;
+  b.slamTimer = 0;
+  say(b, pick(['Receipt check!', 'Please empty your pockets.', 'Alarm sweep!']));
+  Sound.warnSlam();
+}
+
+/* ---------- 6. The Big Boss ---------- */
 function updateBigBoss(b, dt, d, ang) {
   if (!b.enraged && b.hp <= b.maxHp * 0.45) {
     b.enraged = true;

@@ -385,6 +385,117 @@ function drawFrankBody(c, b, opt = {}) {
   c.restore();
 }
 
+/* Inventory Ivan */
+function drawIvanBody(c, b, opt = {}) {
+  const t = b.animTime || 0;
+  const casting = b.state === 'windup';
+  c.save();
+  c.translate(b.x, b.y + Math.sin(t * 2.9) * 0.9);
+  c.rotate(b.facing);
+  if (opt.scale) c.scale(opt.scale, opt.scale);
+
+  for (const s of [-1, 1]) {
+    c.fillStyle = '#20302a';
+    c.beginPath();
+    c.ellipse(-8, s * 8.5, 8, 5.2, 0, 0, TAU);
+    c.fill();
+  }
+
+  /* Scanner arm with green scan light */
+  c.strokeStyle = '#2e7d5b';
+  c.lineWidth = 7;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(4, 11);
+  c.lineTo(18, 16);
+  c.stroke();
+  c.save();
+  c.translate(21, 16);
+  c.rotate(-0.3 + (casting ? Math.sin(t * 22) * 0.25 : 0));
+  rr(c, -3, -7, 10, 14, 3);
+  c.fillStyle = '#26332e';
+  c.fill();
+  c.strokeStyle = '#8fd9b8';
+  c.lineWidth = 1.4;
+  c.stroke();
+  c.fillStyle = casting ? '#c7ffe4' : '#6fd6a0';
+  c.beginPath();
+  c.arc(5, 0, 2.6, 0, TAU);
+  c.fill();
+  if (casting) {
+    c.save();
+    c.globalAlpha = 0.34 + Math.sin(t * 18) * 0.12;
+    c.fillStyle = '#8dffc4';
+    c.beginPath();
+    c.arc(9, 0, 13, 0, TAU);
+    c.fill();
+    c.restore();
+  }
+  c.restore();
+
+  /* Hi-vis green vest */
+  const g = c.createLinearGradient(-15, -14, 10, 14);
+  g.addColorStop(0, '#4fbf8c');
+  g.addColorStop(1, '#2b7d5c');
+  c.fillStyle = g;
+  c.beginPath();
+  c.ellipse(-2, 0, 15.5, 16, 0, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(8,30,20,.45)';
+  c.lineWidth = 2;
+  c.stroke();
+  c.fillStyle = '#e8f7ee';
+  c.fillRect(-8, -12.5, 3.4, 25);
+  c.fillRect(1, -13.5, 3.4, 27);
+  c.fillStyle = '#ffd447';
+  rr(c, 1, -5, 8, 10, 2);
+  c.fill();
+  c.fillStyle = '#2b2f2c';
+  c.fillRect(3, -3, 4, 2);
+  c.fillRect(3, 1, 4, 2);
+  c.strokeStyle = '#7a4f2b';
+  c.lineWidth = 7;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(1, -11);
+  c.lineTo(8, -16);
+  c.stroke();
+  c.fillStyle = '#e8b58d';
+  c.beginPath();
+  c.arc(10, -16, 5.2, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(40,20,6,.32)';
+  c.lineWidth = 1.5;
+  c.stroke();
+
+  /* Green cap and head */
+  c.fillStyle = '#2f7d5b';
+  c.beginPath();
+  c.arc(2, 0, 10.8, Math.PI * 0.54, Math.PI * 1.46);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#e8b58d';
+  c.beginPath();
+  c.arc(5, 0, 9.6, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(40,20,6,.32)';
+  c.lineWidth = 1.7;
+  c.stroke();
+  c.fillStyle = '#3fae7a';
+  c.beginPath();
+  c.arc(4, 0, 10.4, Math.PI * 0.62, Math.PI * 1.38);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#2f7d5b';
+  c.beginPath();
+  c.ellipse(14.5, 0, 4, 7.4, 0, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(8,30,20,.45)';
+  c.lineWidth = 1.4;
+  c.stroke();
+  c.restore();
+}
+
 /* Meeting Melanie */
 function drawMelanieBody(c, b, opt = {}) {
   const t = b.animTime || 0;
@@ -492,6 +603,125 @@ function drawMelanieBody(c, b, opt = {}) {
   c.beginPath();
   c.arc(2, -9.4, 1.7, 0, TAU);
   c.arc(2, 9.4, 1.7, 0, TAU);
+  c.fill();
+  c.restore();
+}
+
+/* Loss Prevention Rita */
+function drawRitaBody(c, b, opt = {}) {
+  const t = b.animTime || 0;
+  const charging = b.state === 'charge';
+  const casting = b.state === 'windup' || b.state === 'attack';
+  c.save();
+  c.translate(b.x, b.y + Math.sin(t * 2.8) * 0.9);
+  c.rotate(b.facing);
+  if (opt.scale) c.scale(opt.scale, opt.scale);
+
+  for (const s of [-1, 1]) {
+    c.fillStyle = '#1c2533';
+    c.beginPath();
+    c.ellipse(-8, s * 8.5, 8, 5.2, 0, 0, TAU);
+    c.fill();
+  }
+
+  /* Torch arm with blue beam */
+  c.strokeStyle = '#2f5fa8';
+  c.lineWidth = 7;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(4, 11);
+  c.lineTo(18, 16);
+  c.stroke();
+  c.save();
+  c.translate(21, 16);
+  c.rotate(-0.3 + (casting ? Math.sin(t * 20) * 0.2 : 0));
+  rr(c, -3, -6, 9, 12, 3);
+  c.fillStyle = '#25313f';
+  c.fill();
+  c.strokeStyle = '#9cc8ff';
+  c.lineWidth = 1.4;
+  c.stroke();
+  c.fillStyle = charging ? '#ffffff' : '#6fb9ff';
+  c.beginPath();
+  c.arc(6, 0, 3, 0, TAU);
+  c.fill();
+  if (casting || charging) {
+    c.save();
+    c.globalAlpha = 0.32 + Math.sin(t * 18) * 0.12;
+    c.fillStyle = '#8fcaff';
+    c.beginPath();
+    c.arc(10, 0, 13, 0, TAU);
+    c.fill();
+    c.restore();
+  }
+  c.restore();
+
+  /* Blue security blazer */
+  const g = c.createLinearGradient(-15, -14, 10, 14);
+  g.addColorStop(0, '#4a8fe0');
+  g.addColorStop(1, '#24549c');
+  c.fillStyle = g;
+  c.beginPath();
+  c.ellipse(-2, 0, 15.5, 16, 0, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(6,18,38,.45)';
+  c.lineWidth = 2;
+  c.stroke();
+  c.fillStyle = '#eef4fb';
+  c.beginPath();
+  c.moveTo(8, -4);
+  c.lineTo(14.2, 0);
+  c.lineTo(8, 4);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#ffd447';
+  starPath(c, 4, -7, 4.2, 1.9, 5);
+  c.fill();
+  c.strokeStyle = '#2f5fa8';
+  c.lineWidth = 7;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(1, -11);
+  c.lineTo(8, -16);
+  c.stroke();
+  c.fillStyle = '#efc09a';
+  c.beginPath();
+  c.arc(10, -16, 5.2, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(45,22,8,.32)';
+  c.lineWidth = 1.5;
+  c.stroke();
+
+  /* Dark ponytail, head and visor cap */
+  c.fillStyle = '#20242e';
+  c.beginPath();
+  c.arc(-11, 0, 7, 0, TAU);
+  c.fill();
+  c.beginPath();
+  c.arc(-17, 2, 6.2, 0, TAU);
+  c.fill();
+  c.fillStyle = '#efc09a';
+  c.beginPath();
+  c.arc(5, 0, 9.6, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(45,22,8,.32)';
+  c.lineWidth = 1.7;
+  c.stroke();
+  c.fillStyle = '#2c3f63';
+  c.beginPath();
+  c.arc(2, 0, 10.5, Math.PI * 0.58, Math.PI * 1.42);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#3d5c94';
+  c.beginPath();
+  c.ellipse(14, 0, 4.2, 7.6, 0, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(6,18,38,.45)';
+  c.lineWidth = 1.4;
+  c.stroke();
+  c.fillStyle = '#ffd447';
+  c.beginPath();
+  c.arc(4, 0, 2, 0, TAU);
   c.fill();
   c.restore();
 }
@@ -606,7 +836,9 @@ function drawBigBossBody(c, b, opt = {}) {
 function drawManagerBody(c, b, opt = {}) {
   if (b.id === 'cathy') drawCathyBody(c, b, opt);
   else if (b.id === 'frank') drawFrankBody(c, b, opt);
+  else if (b.id === 'ivan') drawIvanBody(c, b, opt);
   else if (b.id === 'melanie') drawMelanieBody(c, b, opt);
+  else if (b.id === 'rita') drawRitaBody(c, b, opt);
   else drawBigBossBody(c, b, opt);
 }
 
