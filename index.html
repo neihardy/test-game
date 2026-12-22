@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#080d12">
   <title>Shift Showdown — Warehouse Manager Brawl</title>
   <meta name="description" content="Clock in, dodge the paperwork and punch out six warehouse managers in this fast browser arcade game.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffb238'/%3E%3Cpath d='M12 46V18h10l10 16V18h10v28H32L22 30v16z' fill='%23101720'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238ad641'/%3E%3Cpath d='M12 46V18h10l10 16V18h10v28H32L22 30v16z' fill='%23101720'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script src="js/audio.js" defer></script>
   <script src="js/core.js" defer></script>
@@ -25,7 +25,7 @@
     <header class="topbar">
       <div class="brand" aria-label="Shift Showdown">
         <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 36 36"><rect x="2" y="2" width="32" height="32" rx="8" fill="#ffb238"/><path d="M8 26V10h5l5 8.5V10h5v16h-5l-5-8.5V26H8Z" fill="#101820"/></svg>
+          <svg viewBox="0 0 36 36"><rect x="2" y="2" width="32" height="32" rx="8" fill="#8ad641"/><path d="M8 26V10h5l5 8.5V10h5v16h-5l-5-8.5V26H8Z" fill="#101820"/></svg>
         </span>
         <span class="brand-name">SHIFT <b>SHOWDOWN</b></span>
       </div>
@@ -44,7 +44,7 @@
       <section class="hud" aria-label="Game status">
         <div class="hud-score">
           <div class="hud-label">SCORE</div>
-          <div class="score-line"><span id="scoreVal" class="score-val">00000</span></div>
+          <div class="score-line"><span class="cash" aria-hidden="true">$</span><span id="scoreVal" class="score-val">00000</span></div>
           <div class="hud-sub">BEST <span id="bestVal">00000</span></div>
         </div>
         <div class="hud-boss">
