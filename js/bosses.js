@@ -203,6 +203,7 @@ function updateBoss(dt) {
   else if (b.id === 'ivan') updateIvan(b, dt, d, ang);
   else if (b.id === 'melanie') updateMelanie(b, dt, dx, dy, d, ang);
   else if (b.id === 'rita') updateRita(b, dt, d, ang);
+  else if (b.id === 'marc') updateMarc(b, dt, d, ang);
   else updateBigBoss(b, dt, d, ang);
 }
 
@@ -650,7 +651,99 @@ function startRitaSlam(b) {
   Sound.warnSlam();
 }
 
-/* ---------- 6. The Big Boss ---------- */
+/* ---------- 6. Pulsating Vain (Marc) ---------- */
+function updateMarc(b, dt, d, ang) {
+  if (!b.enraged && b.hp <= b.maxHp * 0.45) {
+    b.enraged = true;
+    say(b, pick(['LOOK AT ME!', 'Stop ignoring me!']), 1.9);
+    addFloater(b.x, b.y - b.r - 34, 'PRIMADONNA MODE!', '#ff5fa8', 1.3, 26);
+    spawnBurst(b.x, b.y, ['#ff5fa8', '#ffd447', '#ffffff'], 22, {
+      minSpeed: 60, maxSpeed: 260, minLife: 0.3, maxLife: 0.65, minSize: 3, maxSize: 6.5, gravity: 160, kind: ['spark', 'star']
+    });
+    game.shake = Math.max(game.shake, 10);
+    Sound.roar();
+  }
+
+  if (b.state === 'chase') {
+    b.facing = turnToward(b.facing, ang, dt * 6);
+    b.cd -= dt;
+    if (d > 130) moveCircle(b, Math.cos(b.facing) * b.speed * dt, Math.sin(b.facing) * b.speed * dt);
+    if (b.cd <= 0) {
+      if (b.attackIndex % 2 === 0) startMarcPulse(b);
+      else startVanityPose(b);
+    }
+  } else if (b.state === 'windup') {
+    b.stateTimer -= dt;
+    if (b.stateTimer <= 0) {
+      if (b.action === 'slam') {
+        b.state = 'attack';
+        b.action = 'slam';
+        b.slamsDone = 0;
+        b.slamTimer = 0.05;
+      } else {
+        enterRecover(b, 0.62, 0.32);
+      }
+    }
+  } else if (b.state === 'attack' && b.action === 'slam') {
+    b.slamTimer -= dt;
+    if (b.slamTimer <= 0 && b.slamsDone < b.slamTotal) {
+      spawnShockRing(b, '#ff5fa8');
+      b.slamsDone++;
+      if (b.slamsDone >= b.slamTotal) {
+        b.state = 'recover';
+        b.stateTimer = b.enraged ? 0.72 : 0.84;
+        b.postCd = 0.3;
+        b.action = null;
+      } else {
+        b.slamTimer = 0.5 * (b.enraged ? 0.8 : 1);
+      }
+    }
+  } else if (b.state === 'attack') {
+    enterRecover(b, 0.55, 0.32);
+  }
+}
+
+function startMarcPulse(b) {
+  const windup = 0.62 * (b.enraged ? 0.82 : 1);
+  b.attackIndex++;
+  b.state = 'windup';
+  b.action = 'slam';
+  b.stateTimer = windup;
+  b.facing = Math.atan2(player.y - b.y, player.x - b.x);
+  b.slamTotal = b.enraged ? 3 : 2;
+  b.slamsDone = 0;
+  b.slamTimer = 0;
+  say(b, pick(['Feel the pulse!', 'Behold the glow!', 'Pulse check!']));
+  Sound.warnSlam();
+}
+
+function startVanityPose(b) {
+  const weak = b.hp < b.maxHp * 0.5;
+  const windup = 0.68 * (weak ? 0.84 : 1);
+  const count = weak ? 5 : 4;
+  b.attackIndex++;
+  b.state = 'windup';
+  b.action = 'pose';
+  b.stateTimer = windup;
+  b.facing = Math.atan2(player.y - b.y, player.x - b.x);
+  const pts = [{ x: player.x, y: player.y }];
+  let guard = 0;
+  while (pts.length < count && guard++ < 80) {
+    const p = openPointNear(player.x, player.y, 72, 186, 14);
+    if (pts.some((q) => dist(q.x, q.y, p.x, p.y) < 80)) continue;
+    pts.push(p);
+  }
+  pts.forEach((q, i) => {
+    addHazard({
+      type: 'circle', kind: 'pose', x: q.x, y: q.y, r: 54, damage: 14,
+      delay: windup + i * 0.1, color: '#ff5fa8', blastDur: 0.28, owner: 'boss'
+    });
+  });
+  say(b, pick(['This is my good side.', 'No photos. Just pain.', 'Rate my pose!']));
+  Sound.warnCast();
+}
+
+/* ---------- 7. The Big Boss ---------- */
 function updateBigBoss(b, dt, d, ang) {
   if (!b.enraged && b.hp <= b.maxHp * 0.45) {
     b.enraged = true;

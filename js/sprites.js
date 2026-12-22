@@ -726,6 +726,136 @@ function drawRitaBody(c, b, opt = {}) {
   c.restore();
 }
 
+/* Pulsating Vain (Marc) */
+function drawMarcBody(c, b, opt = {}) {
+  const t = b.animTime || 0;
+  const enr = !!b.enraged;
+  const casting = b.state === 'windup' || b.state === 'attack';
+  c.save();
+  c.translate(b.x, b.y + Math.sin(t * 3) * 0.9);
+  c.rotate(b.facing);
+  if (opt.scale) c.scale(opt.scale, opt.scale);
+
+  /* Pulsing pink aura */
+  const pulse = 0.5 + 0.5 * Math.sin(t * (enr ? 11 : 6));
+  c.save();
+  c.globalAlpha = (enr ? 0.3 : 0.18) + pulse * 0.14;
+  c.fillStyle = '#ff5fa8';
+  c.beginPath();
+  c.arc(0, 0, 33 + pulse * 6 + (casting ? 4 : 0), 0, TAU);
+  c.fill();
+  c.restore();
+
+  for (const s of [-1, 1]) {
+    c.fillStyle = '#2a1b2c';
+    c.beginPath();
+    c.ellipse(-8, s * 9, 8, 5.4, 0, 0, TAU);
+    c.fill();
+  }
+
+  /* Mirror arm with glowing hand mirror */
+  c.strokeStyle = '#d23f8f';
+  c.lineWidth = 7;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(4, 11);
+  c.lineTo(18, 16);
+  c.stroke();
+  c.save();
+  c.translate(21, 16);
+  c.rotate(-0.3 + (casting ? Math.sin(t * 22) * 0.24 : 0));
+  c.fillStyle = '#f2d0e4';
+  c.beginPath();
+  c.ellipse(3, 0, 8, 6, 0, 0, TAU);
+  c.fill();
+  c.strokeStyle = '#ff9bcf';
+  c.lineWidth = 1.8;
+  c.stroke();
+  c.fillStyle = casting ? '#ffffff' : '#ffe0f2';
+  c.beginPath();
+  c.ellipse(4, 0, 4.5, 3.6, 0, 0, TAU);
+  c.fill();
+  if (casting) {
+    c.save();
+    c.globalAlpha = 0.36 + Math.sin(t * 20) * 0.14;
+    c.fillStyle = '#ff8ac4';
+    c.beginPath();
+    c.arc(6, 0, 14, 0, TAU);
+    c.fill();
+    c.restore();
+  }
+  c.restore();
+
+  /* Pink designer jacket */
+  const g = c.createLinearGradient(-16, -15, 11, 15);
+  g.addColorStop(0, '#ff6fb4');
+  g.addColorStop(1, '#b32d7a');
+  c.fillStyle = g;
+  c.beginPath();
+  c.ellipse(-2, 0, 16, 16.5, 0, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(50,8,32,.45)';
+  c.lineWidth = 2;
+  c.stroke();
+  c.fillStyle = '#ffe9f4';
+  c.beginPath();
+  c.moveTo(8, -4.4);
+  c.lineTo(14.8, 0);
+  c.lineTo(8, 4.4);
+  c.closePath();
+  c.fill();
+  c.fillStyle = '#ffd447';
+  starPath(c, 4, -7, 4.2, 1.9, 5);
+  c.fill();
+  c.strokeStyle = '#d23f8f';
+  c.lineWidth = 7;
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(1, -11);
+  c.lineTo(8, -16);
+  c.stroke();
+  c.fillStyle = '#f1c2a0';
+  c.beginPath();
+  c.arc(10, -16, 5.2, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(50,25,10,.32)';
+  c.lineWidth = 1.5;
+  c.stroke();
+
+  /* Big swept platinum hair and head */
+  c.fillStyle = '#f0e3b8';
+  c.beginPath();
+  c.arc(-9, 0, 9.5, 0, TAU);
+  c.fill();
+  c.beginPath();
+  c.ellipse(-17, -2, 8, 6, -0.4, 0, TAU);
+  c.fill();
+  c.fillStyle = '#f1c2a0';
+  c.beginPath();
+  c.arc(4.5, 0, 9.8, 0, TAU);
+  c.fill();
+  c.strokeStyle = 'rgba(50,25,10,.32)';
+  c.lineWidth = 1.7;
+  c.stroke();
+  c.fillStyle = '#f4e8c0';
+  c.beginPath();
+  c.arc(2, 0, 10.4, Math.PI * 0.56, Math.PI * 1.44);
+  c.closePath();
+  c.fill();
+  /* Sunglasses pushed up on the forehead */
+  c.fillStyle = '#1c1420';
+  c.beginPath();
+  c.ellipse(11, -4.2, 3.2, 2.2, 0, 0, TAU);
+  c.ellipse(11, 4.2, 3.2, 2.2, 0, 0, TAU);
+  c.fill();
+  c.fillStyle = enr ? '#ff5fa8' : '#ffffff';
+  c.beginPath();
+  c.arc(12, -4.2, 1.1, 0, TAU);
+  c.arc(12, 4.2, 1.1, 0, TAU);
+  c.fill();
+  c.restore();
+}
+
 /* The Big Boss */
 function drawBigBossBody(c, b, opt = {}) {
   const t = b.animTime || 0;
@@ -839,6 +969,7 @@ function drawManagerBody(c, b, opt = {}) {
   else if (b.id === 'ivan') drawIvanBody(c, b, opt);
   else if (b.id === 'melanie') drawMelanieBody(c, b, opt);
   else if (b.id === 'rita') drawRitaBody(c, b, opt);
+  else if (b.id === 'marc') drawMarcBody(c, b, opt);
   else drawBigBossBody(c, b, opt);
 }
 

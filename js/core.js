@@ -45,6 +45,10 @@ const BOSSES = [
     bonus: 1600, accent: '#6fb9ff', quote: 'That looks like a return. Receipt, please.', spawn: { x: 764, y: 396 }
   },
   {
+    id: 'marc', name: 'Pulsating Vain', title: 'BRAND MANAGER', hp: 440, speed: 114, r: 27, mass: 0.75,
+    bonus: 1800, accent: '#ff5fa8', quote: "It's Marc. M-A-R-C. Say it like you mean it.", spawn: { x: 760, y: 396 }
+  },
+  {
     id: 'bigboss', name: 'The Big Boss', title: 'VP OF OPERATIONS', hp: 480, speed: 112, r: 29, mass: 0.5,
     bonus: 2000, accent: '#ff6257', quote: 'My office. Now.', spawn: { x: 758, y: 396 }
   }

@@ -129,7 +129,8 @@ function renderTitle() {
     { id: 'frank', x: 738, y: 422, r: 30, facing: Math.PI, animTime: t, state: 'idle', flash: 0, speechLife: 0, enraged: false },
     { id: 'bigboss', x: 874, y: 444, r: 29, facing: Math.PI, animTime: t, state: 'idle', flash: 0, speechLife: 0, enraged: false },
     { id: 'ivan', x: 808, y: 242, r: 26, facing: Math.PI, animTime: t + 0.5, state: 'idle', flash: 0, speechLife: 0, enraged: false },
-    { id: 'rita', x: 942, y: 360, r: 25, facing: Math.PI, animTime: t + 1.5, state: 'idle', flash: 0, speechLife: 0, enraged: false }
+    { id: 'rita', x: 942, y: 360, r: 25, facing: Math.PI, animTime: t + 1.5, state: 'idle', flash: 0, speechLife: 0, enraged: false },
+    { id: 'marc', x: 808, y: 348, r: 27, facing: Math.PI, animTime: t + 0.8, state: 'idle', flash: 0, speechLife: 0, enraged: false }
   ];
   for (const b of lineup) {
     drawShadow(ctx, b.x + 3, b.y + 10, b.r * 1.1, b.r * 0.6, 0.34);
