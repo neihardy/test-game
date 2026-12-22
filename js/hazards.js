@@ -92,13 +92,14 @@ function triggerCircleHazard(h) {
 }
 
 /* ---------- Boss shockwave rings ---------- */
-function spawnShockRing(b) {
-  game.rings.push({ x: b.x, y: b.y, r: 74, maxR: 335, speed: 430, thickness: 26, damage: 16, hit: false, age: 0 });
-  addBlast(b.x, b.y, 96, '#ff5a4a', 0.24);
+function spawnShockRing(b, color) {
+  const col = color || '#ff5a4a';
+  game.rings.push({ x: b.x, y: b.y, r: 74, maxR: 335, speed: 430, thickness: 26, damage: 16, hit: false, age: 0, color: col });
+  addBlast(b.x, b.y, 96, col, 0.24);
   addDecal(b.x, b.y, 70);
   game.shake = Math.max(game.shake, 8);
   Sound.slam('shock');
-  spawnBurst(b.x, b.y, ['#ff6a4d', '#ffd447', '#aebbc4', '#fff4dd'], 18, {
+  spawnBurst(b.x, b.y, [col, '#ffd447', '#aebbc4', '#fff4dd'], 18, {
     minSpeed: 100, maxSpeed: 300, minLife: 0.25, maxLife: 0.55, minSize: 3, maxSize: 6.5, gravity: 120, kind: ['spark', 'star']
   });
   if (game.phase === 'fight' && dist(player.x, player.y, b.x, b.y) <= 96) {

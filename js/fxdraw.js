@@ -193,10 +193,11 @@ function drawRings() {
     const fade = clamp((r.maxR - r.r) / 55, 0, 1);
     ctx.save();
     ctx.globalAlpha = 0.95 * fade;
-    ctx.strokeStyle = 'rgba(255,90,65,.2)';
+    const col = r.color || '#ff7a46';
+    ctx.strokeStyle = rgbaHex(col, .2);
     ctx.lineWidth = r.thickness + 16;
     ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,122,70,.9)';
+    ctx.strokeStyle = rgbaHex(col, .9);
     ctx.lineWidth = r.thickness;
     ctx.beginPath(); ctx.arc(r.x, r.y, r.r, 0, TAU); ctx.stroke();
     ctx.strokeStyle = 'rgba(255,232,170,.95)';
