@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080d12">
+  <title>Shift Showdown — Warehouse Manager Brawl</title>
+  <meta name="description" content="Clock in, dodge the paperwork and punch out four warehouse managers in this fast browser arcade game.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffb238'/%3E%3Cpath d='M12 46V18h10l10 16V18h10v28H32L22 30v16z' fill='%23101720'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="js/audio.js" defer></script>
+  <script src="js/core.js" defer></script>
+  <script src="js/scene.js" defer></script>
+  <script src="js/sprites.js" defer></script>
+  <script src="js/effects.js" defer></script>
+  <script src="js/fxdraw.js" defer></script>
+  <script src="js/hazards.js" defer></script>
+  <script src="js/bosses.js" defer></script>
+  <script src="js/player.js" defer></script>
+  <script src="js/render.js" defer></script>
+  <script src="js/ui.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand" aria-label="Shift Showdown">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><rect x="2" y="2" width="32" height="32" rx="8" fill="#ffb238"/><path d="M8 26V10h5l5 8.5V10h5v16h-5l-5-8.5V26H8Z" fill="#101820"/></svg>
+        </span>
+        <span class="brand-name">SHIFT <b>SHOWDOWN</b></span>
+      </div>
+      <div class="top-meta">
+        <span class="top-chip"><i aria-hidden="true"></i>AISLE 9 · NIGHT SHIFT</span>
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="Turn sound off" title="Sound on or off">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path class="ic-on" d="M4 9.5v5h3.4l4.6 3.7V5.8L7.4 9.5H4Zm10.6-.9a5 5 0 0 1 0 6.8l1.3 1.3a6.8 6.8 0 0 0 0-9.4l-1.3 1.3Zm2.7-2.7a8.8 8.8 0 0 1 0 12.2l1.3 1.3a10.6 10.6 0 0 0 0-14.8l-1.3 1.3Z"/>
+            <path class="ic-off" d="M4 9.5v5h3.4l4.6 3.7V5.8L7.4 9.5H4Zm11.1.9 1.4-1.4 2.2 2.2 2.2-2.2 1.4 1.4-2.2 2.2 2.2 2.2-1.4 1.4-2.2-2.2-2.2 2.2-1.4-1.4 2.2-2.2-2.2-2.2Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-shell" aria-label="Shift Showdown game">
+      <section class="hud" aria-label="Game status">
+        <div class="hud-score">
+          <div class="hud-label">SCORE</div>
+          <div class="score-line"><span id="scoreVal" class="score-val">00000</span></div>
+          <div class="hud-sub">BEST <span id="bestVal">00000</span></div>
+        </div>
+        <div class="hud-boss">
+          <div class="boss-top">
+            <span class="boss-round" id="bossRound">NIGHT SHIFT · AISLE 9</span>
+            <span class="boss-title" id="bossTitle">4 MANAGERS AWAIT</span>
+          </div>
+          <div class="boss-row">
+            <strong id="bossName">Ready to clock in?</strong>
+            <span id="bossHpText"></span>
+          </div>
+          <div class="boss-bar" id="bossBar" role="progressbar" aria-label="Manager health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+            <div class="boss-bar-fill" id="bossBarFill"></div>
+            <div class="boss-bar-ticks" aria-hidden="true"></div>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="combo-box" id="comboBox" aria-live="off">
+            <span class="combo-mult" id="comboMult">x1</span>
+            <span class="combo-label" id="comboLabel">NO COMBO</span>
+          </div>
+          <button class="icon-btn pause-btn" id="pauseBtn" type="button" aria-label="Pause game" title="Pause (P)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="icon-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/>
+              <path class="icon-play" d="M8 5l11 7-11 7z"/>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <div class="stage is-title" id="stage">
+        <canvas id="game" width="1000" height="620" tabindex="-1" aria-label="Shift Showdown game area. Move with WASD or arrow keys. Punch with J or a mouse click. Dash with Space. Use Overtime with Q."></canvas>
+        <div class="stage-vignette" aria-hidden="true"></div>
+
+        <div class="player-hud" id="playerHud" aria-hidden="true">
+          <div class="ph-row"><span class="ph-name">YOU</span><span class="ph-hp"><span id="hpVal">100</span> HP</span></div>
+          <div class="ph-bar hp"><div id="hpFill"></div></div>
+          <div class="ph-row ot-row"><span class="ph-name">OVERTIME</span><span class="ph-ot" id="otVal">0%</span></div>
+          <div class="ph-bar ot"><div id="otFill"></div></div>
+        </div>
+
+        <div class="controls-hint" id="controlsHint" aria-hidden="true">
+          <span><kbd>WASD</kbd> Move</span>
+          <span><kbd>J</kbd> / <kbd>Click</kbd> Punch</span>
+          <span id="dashHint"><kbd>Space</kbd> Dash</span>
+          <span id="otHint"><kbd>Q</kbd> Overtime</span>
+        </div>
+
+        <div class="vs-banner" id="banner" role="status" aria-live="polite">
+          <div class="banner-stripe" aria-hidden="true"></div>
+          <div class="banner-body">
+            <div class="banner-tag" id="bannerTag"></div>
+            <div class="banner-title" id="bannerTitle"></div>
+            <div class="banner-sub" id="bannerSub"></div>
+          </div>
+        </div>
+
+        <section class="overlay title-overlay" id="titleOverlay" aria-labelledby="gameTitle">
+          <div class="title-scrim" aria-hidden="true"></div>
+          <div class="hero">
+            <div class="eyebrow"><span class="live-dot" aria-hidden="true"></span>NIGHT SHIFT · AISLE 9</div>
+            <h1 id="gameTitle"><span class="h1-top">CLOCK IN.</span><span class="h1-bottom">KNOCK 'EM OUT.</span></h1>
+            <p class="tagline">Four managers stand between you and 5 o'clock. Dodge the paperwork. Throw the punches. Take the corner office.</p>
+            <div class="chips" aria-label="Controls">
+              <span class="chip"><kbd>WASD</kbd> Move</span>
+              <span class="chip"><kbd>J</kbd> Punch</span>
+              <span class="chip"><kbd>Space</kbd> Dash</span>
+              <span class="chip"><kbd>Q</kbd> Overtime</span>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="startBtn" type="button">
+                <span>CLOCK IN</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="press-hint">or press <kbd>Enter</kbd></span>
+            </div>
+          </div>
+          <div class="boss-count" aria-hidden="true"><span>4</span><small>MANAGERS<br>TO BEAT</small></div>
+          <p class="title-foot">No download. No sign-up. Your shift starts now.</p>
+        </section>
+
+        <section class="overlay pause-overlay" id="pauseOverlay" aria-labelledby="pauseTitle" hidden>
+          <div class="panel">
+            <div class="panel-tag">TAKE FIVE</div>
+            <h2 id="pauseTitle">SHIFT PAUSED</h2>
+            <p class="panel-text">The managers will wait. They love a meeting.</p>
+            <ul class="how-list">
+              <li><span class="how-icon">1</span><span><b>Punch with J</b> or click. Every third punch is a heavy hit that pushes harder.</span></li>
+              <li><span class="how-icon">2</span><span><b>Dash with Space.</b> You cannot be hurt during a dash. Use it to slip through attacks.</span></li>
+              <li><span class="how-icon">3</span><span><b>Land hits to fill Overtime.</b> Press Q when it is full to stun the manager and cancel their attack.</span></li>
+              <li><span class="how-icon">4</span><span><b>Grab coffee for health.</b> Punch flying boxes and memos to break them for bonus score.</span></li>
+            </ul>
+            <div class="panel-actions">
+              <button class="btn btn-primary" id="resumeBtn" type="button">BACK TO WORK</button>
+              <button class="btn btn-ghost" id="restartBtn" type="button">RESTART SHIFT</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="overlay end-overlay gameover-overlay" id="gameoverOverlay" aria-labelledby="gameoverTitle" hidden>
+          <div class="end-card">
+            <div class="stamp stamp-red">WRITTEN UP</div>
+            <div class="panel-tag">SHIFT OVER</div>
+            <h2 id="gameoverTitle">CLOCKED OUT.</h2>
+            <p class="panel-text">The paperwork won this round. Your badge still works.</p>
+            <div class="result-grid">
+              <div><small>FINAL SCORE</small><strong id="goScore">00000</strong></div>
+              <div><small>MANAGERS DOWN</small><strong id="goManagers">0 / 4</strong></div>
+              <div><small>BEST COMBO</small><strong id="goCombo">0</strong></div>
+              <div><small>PERSONAL BEST</small><strong id="goBest">00000</strong><span class="new-best" id="goNewBest" hidden>NEW BEST</span></div>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-primary" id="retryBtn" type="button">CLOCK BACK IN</button>
+            </div>
+            <p class="press-hint end-hint">Press <kbd>Enter</kbd> to go again</p>
+          </div>
+        </section>
+
+        <section class="overlay end-overlay victory-overlay" id="victoryOverlay" aria-labelledby="victoryTitle" hidden>
+          <div class="end-card victory-card">
+            <div class="stamp stamp-gold">EMPLOYEE OF THE MONTH</div>
+            <div class="panel-tag">SHIFT COMPLETE · 5:00 PM</div>
+            <h2 id="victoryTitle">YOU'RE THE BOSS NOW.</h2>
+            <p class="panel-text">Four managers down. The corner office is yours. Try not to schedule a meeting.</p>
+            <div class="grade-wrap">
+              <div class="grade" id="vicGrade">A</div>
+              <div class="grade-copy"><small>SHIFT RATING</small><span id="vicGradeText">Corner-office material.</span></div>
+            </div>
+            <div class="result-grid">
+              <div><small>FINAL SCORE</small><strong id="vicScore">00000</strong><span class="new-best" id="vicNewBest" hidden>NEW BEST</span></div>
+              <div><small>BEST COMBO</small><strong id="vicCombo">0</strong></div>
+              <div><small>SHIFT TIME</small><strong id="vicTime">0:00</strong></div>
+              <div><small>PERSONAL BEST</small><strong id="vicBest">00000</strong></div>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn-primary" id="playAgainBtn" type="button">CLOCK IN AGAIN</button>
+            </div>
+            <p class="press-hint end-hint">Press <kbd>Enter</kbd> to run it back</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="touch-bar" id="touchBar">
+        <div class="dpad" aria-label="Move controls">
+          <button class="tbtn d-up" type="button" data-move="up" aria-label="Move up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+          <button class="tbtn d-left" type="button" data-move="left" aria-label="Move left"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button class="tbtn d-down" type="button" data-move="down" aria-label="Move down"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+          <button class="tbtn d-right" type="button" data-move="right" aria-label="Move right"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="t-actions">
+          <button class="tbtn t-small" id="tOvertime" type="button" aria-label="Overtime"><b>Q</b><span>OVERTIME</span></button>
+          <button class="tbtn t-small" id="tDash" type="button" aria-label="Dash"><b>»</b><span>DASH</span></button>
+          <button class="tbtn t-punch" id="tPunch" type="button" aria-label="Punch"><b>J</b><span>PUNCH</span></button>
+        </div>
+      </div>
+      <p class="touch-hint">Hold PUNCH to keep swinging. Dash through attacks.</p>
+    </main>
+  </div>
+</body>
+</html>
