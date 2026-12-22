@@ -20,7 +20,7 @@ function updateHud() {
 
   if (!game.boss) {
     setText(ui.bossRound, 'NIGHT SHIFT · AISLE 9');
-    setText(ui.bossTitle, '4 MANAGERS AWAIT');
+    setText(ui.bossTitle, '6 MANAGERS AWAIT');
     setText(ui.bossName, 'Ready to clock in?');
     setText(ui.bossHpText, '');
     if (hudCache.bossPct !== 100) {
